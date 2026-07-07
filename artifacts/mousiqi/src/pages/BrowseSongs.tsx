@@ -3,6 +3,7 @@ import { SONGS, GENRES, LANGUAGES, getSongLanguage } from "../data/songs";
 import type { Song } from "../data/songs";
 import { usePlayer } from "../context/PlayerContext";
 import { downloadSong } from "../audio/downloadSong";
+import { useArtwork } from "../hooks/useArtwork";
 
 const LANGUAGE_COLORS: Record<string, string> = {
   Spanish: "#f97316", Korean: "#a855f7", French: "#3b82f6",
@@ -14,6 +15,8 @@ function SongRow({ song, index, onPlay, isActive, isPlaying }: {
 }) {
   const { toggleLike, isLiked } = usePlayer();
   const [downloading, setDownloading] = useState(false);
+  const artworkUrl = useArtwork(song.artist, song.title, song.imageUrl);
+  const [imgErr, setImgErr] = useState(false);
   const lang = getSongLanguage(song);
   const isNonEnglish = lang !== "English";
 
@@ -67,12 +70,19 @@ function SongRow({ song, index, onPlay, isActive, isPlaying }: {
         <div style={{
           width: "42px", height: "42px", borderRadius: "8px",
           background: `linear-gradient(135deg, ${song.color}, ${song.color}55)`,
-          flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+          flexShrink: 0, overflow: "hidden",
           position: "relative",
         }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)">
-            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
-          </svg>
+          {artworkUrl && !imgErr ? (
+            <img src={artworkUrl} alt={song.title} onError={() => setImgErr(true)}
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          ) : (
+            <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+              </svg>
+            </div>
+          )}
           {song.streamable === false && (
             <span style={{
               position: "absolute", bottom: "-3px", right: "-3px",
