@@ -1,0 +1,27 @@
+Fix all of the following issues in Mousiqi in a single session. Do them in order.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FIX 1 — WRONG SONG PLAYS WHEN CLICKING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The root cause is that song cards share a global index or array reference instead of their own song ID.
+
+- Each song card component must receive and store its own unique songId prop (the JioSaavn or Deezer song ID string).
+- The onClick handler must call playSong(song) where song is the full object for THAT card, not songs[index] from a shared array.
+- In the audio player, never use array index to look up the song — always use the song's ID field.
+- In the /api/music/stream route, log the incoming songId and the decrypted URL so you can verify the right song is being fetched.
+- Add a console.log in the frontend when a card is clicked: console.log("Playing:", song.id, song.title) — verify IDs are unique per card.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FIX 2 — MORE PAKISTANI, URDU & GLOBAL SONGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+JioSaavn supports Urdu language filtering. Use it:
+
+BACKEND — add these dedicated search/fetch routes:
+- GET /api/music/urdu → call JioSaavn: GET /api/search/songs?query=urdu+hits&language=urdu — return top 40 results
+- GET /api/music/pakistani → query terms: "Atif Aslam", "Rahat Fateh Ali Khan", "Ali Zafar", "Momina Mustehsan", "Asim Azhar", "Aima Baig", "Bilal Saeed", "Young Stunners", "Coke Studio Pakistan" — merge and deduplicate results
+- GET /api/music/global → query terms: "Taylor Swift", "The Weeknd", "Bad Bunny", "Drake", "Billie Eilish", "Ed Sheeran", "Dua Lipa", "BTS", "Sabrina Carpenter" — fetch from Deezer API search as fallback for Western artists
+
+For songs that JioSaavn cannot stream (Western English songs region-locked outside India):
+- Use YouTube iframe embed as a THIRD SOURCE:
+  1. Call YouTube Data API v3: GET https://www.googleapis.com/youtube/v3/search?part=snippet&q=SONG+TITLE+ARTIST+official+audio&type=video&key=YOUR_YOUTUBE_API_KEY
+  2. Get the videoId from the first result

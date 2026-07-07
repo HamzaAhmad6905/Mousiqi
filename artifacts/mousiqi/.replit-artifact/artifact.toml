@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Mousiqi"
+version = "1.0.0"
+id = "artifacts/mousiqi"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22886
+
+[services.development]
+run = "pnpm --filter @workspace/mousiqi run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mousiqi", "run", "build" ]
+publicDir = "artifacts/mousiqi/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22886"
+BASE_PATH = "/"

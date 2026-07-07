@@ -1,0 +1,148 @@
+Build a modern Spotify-inspired music streaming platform using React, TypeScript, TailwindCSS, Node.js, Express, PostgreSQL, and Supabase Authentication.
+
+The design should be premium, dark, futuristic, responsive, and mobile-first.
+
+Core Features:
+
+1. Authentication
+
+* Email/password login
+* Google login
+* User profiles
+* User avatars
+
+2. Music Player
+
+* Play/Pause
+* Next/Previous
+* Shuffle
+* Repeat
+* Volume control
+* Progress bar
+* Queue system
+* Mini player
+* Full player page
+
+3. Search System
+
+* Search songs
+* Search artists
+* Search albums
+* Search playlists
+
+4. User Library
+
+* Liked songs
+* Saved albums
+* Saved playlists
+* Listening history
+
+5. Playlist System
+
+* Create playlist
+* Edit playlist
+* Delete playlist
+* Add/remove songs
+* Playlist cover image
+
+6. AI Mood Playlist Generator
+   Create a page where users can type:
+
+"I want relaxing coding music"
+
+The AI generates:
+
+* Playlist title
+* Playlist description
+* Playlist cover image
+* Song recommendations
+
+Store generated playlists in database.
+
+7. Listening Rooms
+   Users can:
+
+* Create room
+* Join room
+* Listen together in real time
+* Chat
+* Vote for next song
+* Display active listeners
+
+8. Music Personality Profile
+   Generate user statistics:
+
+* Favorite genres
+* Favorite artists
+* Listening personality
+* Music DNA chart
+* Monthly report
+
+9. Social Features
+
+* Follow users
+* User profiles
+* Public playlists
+* Activity feed
+
+10. Sharing Features
+
+* Share playlist
+* Share songs
+* Copy link
+* WhatsApp share
+* X/Twitter share
+* LinkedIn share
+
+11. Gamification
+
+* XP points
+* Listening streaks
+* Achievement badges
+* User levels
+
+12. Admin Dashboard
+
+* Manage users
+* Manage songs
+* Manage playlists
+* Analytics dashboard
+
+13. Analytics
+    Track:
+
+* Most played songs
+* Most played artists
+* Daily active users
+* User growth
+
+Database Design:
+
+Users
+Songs
+Artists
+Albums
+Playlists
+PlaylistSongs
+LikedSongs
+ListeningHistory
+ListeningRooms
+RoomMessages
+Followers
+Achievements
+
+UI Requirements:
+
+* Spotify-level quality
+* Smooth animations
+* Framer Motion
+* Loading skeletons
+* Toast notifications
+* Dark theme
+* Responsive layout
+* Modern sidebar
+* Modern music player
+
+Generate the project in a modular architecture with reusable components and clean folder structure.
+
+Implement features step-by-step and do not break existing functionality.

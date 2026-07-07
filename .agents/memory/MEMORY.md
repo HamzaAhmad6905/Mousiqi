@@ -1,0 +1,6 @@
+- [Mousiqi architecture](mousiqi-arch.md) — key layout, context, and component decisions for the Mousiqi music streaming app
+- [JioSaavn DES-ECB fix](mousiqi-des-ecb-fix.md) — Node 24/OpenSSL 3 dropped DES-ECB; use crypto-js instead of node:crypto for JioSaavn URL decryption
+- [JioSaavn API quirks](mousiqi-jiosaavn-quirks.md) — content.getTrending returns HTML; search.getResults is the reliable call; Deezer is geo-blocked from Replit servers
+- [Stream proxy security](mousiqi-stream-security.md) — SSRF allowlist + redirect re-validation required; searchByArtist keyword filter prevents cover/ambient track pollution
+- [Song click bug fix](mousiqi-song-click-bug.md) — hashId collision + duplicate React keys caused "always plays first song"; use externalId as key + index-based queue filter
+- [Admin & Auth features](mousiqi-admin-auth.md) — admin page at /#admin, backend routes /api/admin/* and /api/auth/welcome-email, Google OAuth via GSI SDK
