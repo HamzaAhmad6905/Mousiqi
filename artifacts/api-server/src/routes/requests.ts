@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from "express";
+import { validateToken } from "./adminAuth.js";
 
 const router = Router();
 
@@ -42,11 +43,10 @@ router.post("/", (req: Request, res: Response) => {
   res.status(201).json({ ok: true, request });
 });
 
-// ── List all requests (admin only — requires adminPassword header) ─────────────
+// ── List all requests (admin only) ────────────────────────────────────────────
 router.get("/", (req: Request, res: Response) => {
-  const adminPassword = process.env.ADMIN_PASSWORD || "Mousiqi@2026!";
   const token = req.headers["x-admin-token"] as string;
-  if (token !== adminPassword) {
+  if (!validateToken(token)) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
@@ -61,9 +61,8 @@ router.get("/", (req: Request, res: Response) => {
 
 // ── Update request status (admin only) ────────────────────────────────────────
 router.patch("/:id", (req: Request, res: Response) => {
-  const adminPassword = process.env.ADMIN_PASSWORD || "Mousiqi@2026!";
   const token = req.headers["x-admin-token"] as string;
-  if (token !== adminPassword) {
+  if (!validateToken(token)) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
@@ -86,9 +85,8 @@ router.patch("/:id", (req: Request, res: Response) => {
 
 // ── Delete a request (admin only) ─────────────────────────────────────────────
 router.delete("/:id", (req: Request, res: Response) => {
-  const adminPassword = process.env.ADMIN_PASSWORD || "Mousiqi@2026!";
   const token = req.headers["x-admin-token"] as string;
-  if (token !== adminPassword) {
+  if (!validateToken(token)) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }

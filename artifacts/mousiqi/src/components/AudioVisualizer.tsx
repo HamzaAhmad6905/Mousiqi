@@ -18,7 +18,7 @@ export default function AudioVisualizer({
   mode = "bars",
 }: AudioVisualizerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number | undefined>(undefined);
   const { isPlaying } = usePlayer();
 
   useEffect(() => {
