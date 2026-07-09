@@ -3,5 +3,5 @@
 - [JioSaavn API quirks](mousiqi-jiosaavn-quirks.md) — content.getTrending returns HTML; search.getResults is the reliable call; Deezer is geo-blocked from Replit servers
 - [Stream proxy security](mousiqi-stream-security.md) — SSRF allowlist + redirect re-validation required; searchByArtist keyword filter prevents cover/ambient track pollution
 - [Song click bug fix](mousiqi-song-click-bug.md) — hashId collision + duplicate React keys caused "always plays first song"; use externalId as key + index-based queue filter
-- [Admin & Auth features](mousiqi-admin-auth.md) — admin page at /#admin, backend routes /api/admin/* and /api/auth/welcome-email, Google OAuth via GSI SDK
+- [Admin & Auth features](mousiqi-admin-auth.md) — admin page at /#admin, backend routes /api/admin/* and /api/auth/welcome-email, Google OAuth via GSI SDK renderButton (NOT prompt — FedCM blocks prompt() in iframes)
 - [Song requests with file upload](mousiqi-requests-upload.md) — multer memoryStorage 25 MB audio/video; multer errors handled inline (not app middleware); user fields HTML-escaped before nodemailer interpolation; MAX_MB must be defined before multer config

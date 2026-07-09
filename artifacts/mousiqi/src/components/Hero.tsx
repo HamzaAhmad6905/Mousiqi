@@ -128,8 +128,13 @@ export default function Hero({ onBrowse }: HeroProps) {
             </button>
           </div>
 
-          <div style={{ display: "flex", gap: "40px", flexWrap: "wrap", animation: "fadeInUp 0.6s 0.4s ease both" }}>
-            {[{ value: "200+", label: "Tracks" }, { value: "10+", label: "Genres" }, { value: "Free", label: "to Join" }].map(stat => (
+          <div style={{ display: "flex", gap: "36px", flexWrap: "wrap", animation: "fadeInUp 0.6s 0.4s ease both" }}>
+            {[
+              { value: "200M+", label: "Songs accessible" },
+              { value: "16+",   label: "Languages" },
+              { value: "50+",   label: "Music genres" },
+              { value: "180+",  label: "Countries covered" },
+            ].map(stat => (
               <div key={stat.label}>
                 <div style={{ fontSize: "1.8rem", fontWeight: "900", background: "linear-gradient(135deg, #a855f7, #ec4899)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text", letterSpacing: "-1px" }}>{stat.value}</div>
                 <div style={{ fontSize: "13px", color: "rgba(255,255,255,0.5)", fontWeight: "500", marginTop: "2px" }}>{stat.label}</div>
