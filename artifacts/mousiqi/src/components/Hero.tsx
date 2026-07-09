@@ -91,7 +91,7 @@ export default function Hero({ onBrowse }: HeroProps) {
           }}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#a855f7", display: "inline-block", animation: "pulse-glow 2s infinite" }} />
             <span style={{ fontSize: "12px", fontWeight: "600", color: "#c084fc", letterSpacing: "1px" }}>
-              NOW STREAMING · 230+ TRACKS
+              NOW STREAMING · 200M+ TRACKS
             </span>
           </div>
 
