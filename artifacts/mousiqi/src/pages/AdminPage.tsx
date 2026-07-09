@@ -18,7 +18,33 @@ interface SongRequest {
   createdAt: number;
 }
 
-type Tab = "songs" | "requests" | "google" | "credentials";
+type Tab = "songs" | "categories" | "requests" | "google" | "credentials";
+
+// ── All manageable categories ────────────────────────────────────────────────
+const CATEGORIES: { id: string; label: string; emoji: string; genre?: string; isRisingStar?: boolean; filter: (s: Song) => boolean }[] = [
+  { id: "rising",     label: "Rising Stars", emoji: "⭐", isRisingStar: true,  filter: s => !!s.isRisingStar },
+  { id: "Pop",        label: "Pop",          emoji: "🎵", genre: "Pop",        filter: s => s.genre === "Pop" },
+  { id: "Hip-Hop",    label: "Hip-Hop",      emoji: "🎤", genre: "Hip-Hop",    filter: s => s.genre === "Hip-Hop" },
+  { id: "R&B",        label: "R&B",          emoji: "🎶", genre: "R&B",        filter: s => s.genre === "R&B" },
+  { id: "Electronic", label: "Electronic",   emoji: "🎧", genre: "Electronic", filter: s => s.genre === "Electronic" },
+  { id: "Rock",       label: "Rock",         emoji: "🎸", genre: "Rock",       filter: s => s.genre === "Rock" },
+  { id: "Latin",      label: "Latin",        emoji: "💃", genre: "Latin",      filter: s => s.genre === "Latin" },
+  { id: "K-Pop",      label: "K-Pop",        emoji: "✨", genre: "K-Pop",      filter: s => s.genre === "K-Pop" },
+  { id: "Bollywood",  label: "Bollywood",    emoji: "🎬", genre: "Bollywood",  filter: s => s.genre === "Bollywood" },
+  { id: "Urdu",       label: "Urdu",         emoji: "🌙", genre: "Urdu",       filter: s => s.genre === "Urdu" },
+  { id: "Punjabi",    label: "Punjabi",      emoji: "🥁", genre: "Punjabi",    filter: s => s.genre === "Punjabi" },
+  { id: "Ghazal",     label: "Ghazal",       emoji: "🌹", genre: "Ghazal",     filter: s => s.genre === "Ghazal" },
+  { id: "Qawwali",    label: "Qawwali",      emoji: "🕌", genre: "Qawwali",    filter: s => s.genre === "Qawwali" },
+  { id: "Sufi",       label: "Sufi",         emoji: "🌀", genre: "Sufi",       filter: s => s.genre === "Sufi" },
+  { id: "Jazz",       label: "Jazz",         emoji: "🎷", genre: "Jazz",       filter: s => s.genre === "Jazz" },
+  { id: "Classical",  label: "Classical",    emoji: "🎻", genre: "Classical",  filter: s => s.genre === "Classical" },
+  { id: "Country",    label: "Country",      emoji: "🤠", genre: "Country",    filter: s => s.genre === "Country" },
+  { id: "Indie",      label: "Indie",        emoji: "🌿", genre: "Indie",      filter: s => s.genre === "Indie" },
+  { id: "Afrobeats",  label: "Afrobeats",    emoji: "🌍", genre: "Afrobeats",  filter: s => s.genre === "Afrobeats" || s.genre === "Afropop" },
+  { id: "J-Pop",      label: "J-Pop",        emoji: "🌸", genre: "J-Pop",      filter: s => s.genre === "J-Pop" },
+  { id: "Reggaeton",  label: "Reggaeton",    emoji: "🎺", genre: "Reggaeton",  filter: s => s.genre === "Reggaeton" },
+  { id: "Alternative",label: "Alternative",  emoji: "🎵", genre: "Alternative",filter: s => s.genre === "Alternative" },
+];
 
 const inp: React.CSSProperties = {
   background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)",
@@ -98,23 +124,25 @@ function SongThumb({ song }: { song: Song }) {
 // ── SongFormModal ─────────────────────────────────────────────────────────────
 interface SongFormProps {
   song?: Song | null;
+  defaultGenre?: string;
+  defaultIsRisingStar?: boolean;
   onSave: (data: Partial<Song>) => Promise<void>;
   onClose: () => void;
 }
 
-function SongFormModal({ song, onSave, onClose }: SongFormProps) {
+function SongFormModal({ song, defaultGenre, defaultIsRisingStar, onSave, onClose }: SongFormProps) {
   const [form, setForm] = useState({
     title: song?.title ?? "",
     artist: song?.artist ?? "",
     album: song?.album ?? "",
-    genre: song?.genre ?? "Pop",
+    genre: song?.genre ?? defaultGenre ?? "Pop",
     year: String(song?.year ?? new Date().getFullYear()),
     duration: song?.duration ?? "3:30",
     plays: song?.plays ?? "0",
     imageUrl: song?.imageUrl ?? "",
     color: song?.color ?? "#a855f7",
     language: song?.language ?? "",
-    isRisingStar: song?.isRisingStar ?? false,
+    isRisingStar: song?.isRisingStar ?? defaultIsRisingStar ?? false,
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -209,7 +237,7 @@ function SongFormModal({ song, onSave, onClose }: SongFormProps) {
               {fieldLabel("Genre *")}
               <select value={form.genre} onChange={e => set("genre", e.target.value)} style={{ ...inp, appearance: "none" }}>
                 {GENRES.filter(g => g !== "All").map(g => <option key={g} value={g} style={{ background: "#1a1025" }}>{g}</option>)}
-                {["Urdu", "Punjabi", "Ghazal", "Qawwali", "Sufi", "Afrobeats", "Afropop", "Latin", "Country", "Classical", "Jazz"].map(g =>
+                {["Urdu", "Punjabi", "Ghazal", "Qawwali", "Sufi", "Afrobeats", "Afropop", "Latin", "Country", "Classical", "Jazz", "Alternative", "Reggaeton", "J-Pop"].map(g =>
                   !GENRES.includes(g) ? <option key={g} value={g} style={{ background: "#1a1025" }}>{g}</option> : null
                 )}
               </select>
@@ -292,10 +320,16 @@ export default function AdminPage() {
   const [songGenre, setSongGenre] = useState("All");
   const [editingSong, setEditingSong] = useState<Song | null>(null);
   const [addingNew, setAddingNew] = useState(false);
+  const [addingNewDefaultGenre, setAddingNewDefaultGenre] = useState<string | undefined>(undefined);
+  const [addingNewIsRisingStar, setAddingNewIsRisingStar] = useState<boolean | undefined>(undefined);
   const [songsMsg, setSongsMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<Song | null>(null);
   const [songPage, setSongPage] = useState(0);
   const PAGE_SIZE = 50;
+
+  // ── Categories tab state ───────────────────────────────────────────────────
+  const [selectedCatId, setSelectedCatId] = useState("rising");
+  const [catSearch, setCatSearch] = useState("");
 
   // ── Requests tab state ─────────────────────────────────────────────────────
   const [requests, setRequests] = useState<SongRequest[]>([]);
@@ -386,6 +420,8 @@ export default function AdminPage() {
     setTimeout(() => setSongsMsg(""), 4000);
     setEditingSong(null);
     setAddingNew(false);
+    setAddingNewDefaultGenre(undefined);
+    setAddingNewIsRisingStar(undefined);
     loadSongs(token);
   }
 
@@ -471,12 +507,144 @@ export default function AdminPage() {
         </div>
 
         {/* Tabs */}
-        <div style={{ display: "flex", gap: "4px", marginBottom: "28px", background: "rgba(255,255,255,0.04)", borderRadius: "14px", padding: "4px" }}>
+        <div style={{ display: "flex", gap: "4px", marginBottom: "28px", background: "rgba(255,255,255,0.04)", borderRadius: "14px", padding: "4px", flexWrap: "wrap" }}>
           {tabBtn("songs", "🎵 Songs")}
+          {tabBtn("categories", "📂 Categories")}
           {tabBtn("requests", "📋 Requests", pendingCount)}
           {tabBtn("google", "🔑 Google")}
           {tabBtn("credentials", "🛡️ Credentials")}
         </div>
+
+        {/* ── Categories Tab ── */}
+        {tab === "categories" && (() => {
+          const cat = CATEGORIES.find(c => c.id === selectedCatId) ?? CATEGORIES[0];
+          const catSongs = liveSongs.filter(cat.filter).filter(s => {
+            const q = catSearch.toLowerCase();
+            return !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q);
+          });
+          return (
+            <div>
+              {/* Category chips */}
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "20px" }}>
+                {CATEGORIES.map(c => {
+                  const count = liveSongs.filter(c.filter).length;
+                  const active = c.id === selectedCatId;
+                  return (
+                    <button key={c.id} onClick={() => { setSelectedCatId(c.id); setCatSearch(""); }} style={{
+                      padding: "7px 14px", borderRadius: "99px", border: "1px solid",
+                      borderColor: active ? "rgba(168,85,247,0.6)" : "rgba(255,255,255,0.1)",
+                      background: active ? "rgba(168,85,247,0.18)" : "rgba(255,255,255,0.03)",
+                      color: active ? "#c084fc" : "rgba(255,255,255,0.55)",
+                      cursor: "pointer", fontSize: "12px", fontWeight: "700", fontFamily: "inherit",
+                      display: "flex", alignItems: "center", gap: "5px", transition: "all 0.15s",
+                    }}>
+                      <span>{c.emoji}</span>
+                      <span>{c.label}</span>
+                      <span style={{
+                        background: active ? "rgba(168,85,247,0.3)" : "rgba(255,255,255,0.08)",
+                        borderRadius: "99px", padding: "1px 7px", fontSize: "10px",
+                        color: active ? "#e9d5ff" : "rgba(255,255,255,0.4)",
+                      }}>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Category header + actions */}
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
+                <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "800" }}>
+                  {cat.emoji} {cat.label}
+                  <span style={{ fontSize: "13px", fontWeight: "500", color: "rgba(255,255,255,0.4)", marginLeft: "8px" }}>
+                    {catSongs.length} song{catSongs.length !== 1 ? "s" : ""}
+                  </span>
+                </h3>
+                <input
+                  type="text"
+                  placeholder={`Search in ${cat.label}…`}
+                  value={catSearch}
+                  onChange={e => setCatSearch(e.target.value)}
+                  style={{ ...inp, flex: 1, minWidth: "150px", padding: "8px 12px", fontSize: "13px" }}
+                  onFocus={focusIn} onBlur={focusOut}
+                />
+                <button onClick={() => {
+                  setEditingSong(null);
+                  setAddingNew(true);
+                  setAddingNewDefaultGenre(cat.genre);
+                  setAddingNewIsRisingStar(cat.isRisingStar);
+                }} style={{
+                  background: "linear-gradient(135deg,#a855f7,#ec4899)", color: "#fff",
+                  borderRadius: "12px", padding: "9px 18px", border: "none",
+                  cursor: "pointer", fontSize: "13px", fontWeight: "700", fontFamily: "inherit", whiteSpace: "nowrap",
+                }}>➕ Add to {cat.label}</button>
+              </div>
+
+              {songsMsg && <p style={{ fontSize: "12px", color: "#4ade80", marginBottom: "12px" }}>{songsMsg}</p>}
+
+              {/* Song list */}
+              {songsLoading ? (
+                <div style={{ textAlign: "center", padding: "60px 0", color: "rgba(255,255,255,0.3)" }}>Loading…</div>
+              ) : catSongs.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "60px 0" }}>
+                  <div style={{ fontSize: "40px", marginBottom: "12px" }}>{cat.emoji}</div>
+                  <p style={{ color: "rgba(255,255,255,0.35)", margin: "0 0 16px" }}>
+                    {catSearch ? "No songs match your search." : `No songs in ${cat.label} yet.`}
+                  </p>
+                  {!catSearch && (
+                    <button onClick={() => {
+                      setEditingSong(null);
+                      setAddingNew(true);
+                      setAddingNewDefaultGenre(cat.genre);
+                      setAddingNewIsRisingStar(cat.isRisingStar);
+                    }} style={{
+                      background: "linear-gradient(135deg,#a855f7,#ec4899)", color: "#fff",
+                      borderRadius: "12px", padding: "10px 22px", border: "none",
+                      cursor: "pointer", fontSize: "13px", fontWeight: "700", fontFamily: "inherit",
+                    }}>➕ Add First Song to {cat.label}</button>
+                  )}
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                  {catSongs.map(song => (
+                    <div key={song.id} style={{
+                      display: "flex", alignItems: "center", gap: "10px",
+                      padding: "8px 12px", borderRadius: "10px",
+                      background: "rgba(255,255,255,0.03)",
+                      border: "1px solid rgba(255,255,255,0.05)",
+                      transition: "background 0.15s",
+                    }}
+                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.06)"}
+                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.03)"}
+                    >
+                      <SongThumb song={song} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: "13px", fontWeight: "600", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {song.title}
+                          {song.isRisingStar && <span style={{ marginLeft: "6px", fontSize: "11px" }}>⭐</span>}
+                        </div>
+                        <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.45)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{song.artist}</div>
+                      </div>
+                      <span style={{
+                        fontSize: "10px", padding: "3px 9px", borderRadius: "99px", whiteSpace: "nowrap",
+                        background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.4)",
+                      }}>{song.genre}</span>
+                      <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", width: "36px", textAlign: "center" }}>{song.year}</span>
+                      <button onClick={() => { setEditingSong(song); setAddingNew(false); setAddingNewDefaultGenre(undefined); setAddingNewIsRisingStar(undefined); }} title="Edit song" style={{
+                        background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.25)",
+                        borderRadius: "8px", padding: "5px 10px", color: "#a855f7",
+                        cursor: "pointer", fontSize: "12px", fontFamily: "inherit", fontWeight: "700",
+                      }}>✏️</button>
+                      <button onClick={() => setConfirmDelete(song)} title="Delete song" style={{
+                        background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.2)",
+                        borderRadius: "8px", padding: "5px 10px", color: "#f87171",
+                        cursor: "pointer", fontSize: "12px", fontFamily: "inherit",
+                      }}>🗑</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* ── Songs Tab ── */}
         {tab === "songs" && (
@@ -500,7 +668,7 @@ export default function AdminPage() {
                   <option key={g} value={g} style={{ background: "#1a1025" }}>{g}</option>
                 )}
               </select>
-              <button onClick={() => { setEditingSong(null); setAddingNew(true); }} style={{
+              <button onClick={() => { setEditingSong(null); setAddingNew(true); setAddingNewDefaultGenre(undefined); setAddingNewIsRisingStar(undefined); }} style={{
                 background: "linear-gradient(135deg,#a855f7,#ec4899)", color: "#fff",
                 borderRadius: "12px", padding: "10px 20px", border: "none",
                 cursor: "pointer", fontSize: "13px", fontWeight: "700", fontFamily: "inherit", whiteSpace: "nowrap",
@@ -551,7 +719,7 @@ export default function AdminPage() {
                         ? <span title="Has custom artwork" style={{ fontSize: "14px" }}>🖼️</span>
                         : <span title="Using auto artwork" style={{ fontSize: "14px", opacity: 0.3 }}>🖼️</span>
                       }
-                      <button onClick={() => { setEditingSong(song); setAddingNew(false); }} title="Edit song" style={{
+                      <button onClick={() => { setEditingSong(song); setAddingNew(false); setAddingNewDefaultGenre(undefined); setAddingNewIsRisingStar(undefined); }} title="Edit song" style={{
                         background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.25)",
                         borderRadius: "8px", padding: "5px 10px", color: "#a855f7",
                         cursor: "pointer", fontSize: "12px", fontFamily: "inherit", fontWeight: "700",
@@ -761,8 +929,10 @@ export default function AdminPage() {
       {(editingSong !== null || addingNew) && (
         <SongFormModal
           song={editingSong}
+          defaultGenre={addingNewDefaultGenre}
+          defaultIsRisingStar={addingNewIsRisingStar}
           onSave={saveSong}
-          onClose={() => { setEditingSong(null); setAddingNew(false); }}
+          onClose={() => { setEditingSong(null); setAddingNew(false); setAddingNewDefaultGenre(undefined); setAddingNewIsRisingStar(undefined); }}
         />
       )}
 
